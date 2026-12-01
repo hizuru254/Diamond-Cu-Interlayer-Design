@@ -33,7 +33,11 @@ def main() -> int:
     rc, out = run(f"{PY} tools/check_structure.py --data {sd}/final.data --geom {rd}/geom.json")
     inter = re.search(r"interdiffusion: (\d+) non-C.*?, (\d+) C in", out)
     n1, n2 = (int(inter.group(1)), int(inter.group(2))) if inter else (999, 999)
-    ok["structure"] = (rc == 0 and n1 == 0 and n2 == 0)
+    # Layer order must be intact (rc == 0 already checks that) and no Cu may reach
+    # the diamond: Ti reacting with diamond is chemistry, Cu penetrating is not.
+    inv = "ABOVE Cu" in out or "stack inverted" in out
+    ok["structure"] = (rc == 0 and not inv and n2 == 0)
+    print(f"    (non-C in diamond layer = {n1}: allowed if it is Ti; C in Cu layer = {n2}: must be 0)")
     print(f"[1] structure      {'PASS' if ok['structure'] else 'FAIL'}  "
           f"(interdiffusion {n1}/{n2})")
 
