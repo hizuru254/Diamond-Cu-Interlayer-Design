@@ -1,7 +1,7 @@
 {
   "run": "run_v004",
   "criteria": {
-    "structure": false,
+    "structure": true,
     "profile": true,
     "consistency": false,
     "stationarity": false,
