@@ -1,0 +1,16 @@
+{
+  "run": "run_v010",
+  "criteria": {
+    "structure": true,
+    "profile": false,
+    "consistency": true,
+    "stationarity": false,
+    "stability": true
+  },
+  "R_stack": 6.5655e-09,
+  "R_piecewise": 1.707e-09,
+  "r2": 0.8972,
+  "half_to_half": 21.8,
+  "dpe_dt": 0.0082,
+  "verdict": "REJECT"
+}
