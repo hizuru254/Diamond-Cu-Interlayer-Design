@@ -70,8 +70,8 @@ def main() -> int:
     vac = get_A("vacuum", 1.5) / 10.0
     print(f"[spec] interlayer {t_nm*10:.1f} A, diamond {dia_nm*10:.1f} A, "
           f"Cu {cu_nm*10:.1f} A, vacuum {vac*10:.1f} A")
-    if mat not in ("TiC", "none"):
-        raise SystemExit(f"{mat}: only TiC / WC / none enabled so far")
+    if mat not in ("TiC", "none"):   # WC / Ti branches are NOT implemented
+        raise SystemExit(f"{mat}: not enabled")
 
     n_d = n_c = 6; n_i = 5
     a_d, a_c, a_i = L/n_d, L/n_c, L/n_i
@@ -125,10 +125,61 @@ def main() -> int:
         lay = np.vstack(pts_i)
         lay[:, 0] = (lay[:, 0] + s1[0]) % L
         lay[:, 1] = (lay[:, 1] + s1[1]) % LY
-        parts.append(lay); types.append(np.concatenate(tps_i))
+        parts.append(lay)
+        types.append(tps_w if mat in ('WC','Ti') else np.concatenate(tps_i))
         z_top = lay[:, 2].max()
+    elif mat == "WC":
+        # hexagonal WC (P-6m2): alternating W and C (0001) planes, W-C spacing c/2
+        a_wc = 2.960                       # NEP equilibrium (bulk check: +1.9 % vs exp)
+        c_wc = 2.837
+        d_w = c_wc/2.0
+        n_w = 5                            # 5 cells -> a_eff = L/5 = 3.062 (+3.4 %)
+        nz_w = max(2, int(round(t_nm*10.0/d_w)))
+        pts_w, tps_w = [], []
+        for k in range(nz_w):
+            s = k % 3
+            sh = (s*a_wc/2.0, s*a_wc/(2.0*np.sqrt(3)))
+            el = "W" if k % 2 == 0 else "C"
+            pp = tri(n_w, a_wc, sh)
+            pp[:, 0] *= (L/(n_w*a_wc)); pp[:, 1] *= (LY/(n_w*a_wc*np.sqrt(3)))
+            pts_w.append(np.hstack([pp, np.full((len(pp), 1), gap + k*d_w)]))
+            tps_w.append(np.full(len(pp), TYPE[el]))
+        lay = np.vstack(pts_w)
+        tps_w = np.concatenate(tps_w)
+        lay[:, 0] = (lay[:, 0] + s1[0]) % L
+        lay[:, 1] = (lay[:, 1] + s1[1]) % LY
+        z_top = lay[:, 2].max()
+        print(f"[spec] WC: {nz_w} planes, in-plane strain "
+              f"{100*((L/n_w)-a_wc)/a_wc:+.2f} %")
+    elif mat in ("Ti",):
+        # hcp Ti (0001), a = 2.951, c = 4.602
+        a_ti, c_ti = 2.951, 4.602
+        d_t = c_ti/2.0
+        n_t = 5
+        nz_t = max(2, int(round(t_nm*10.0/d_t)))
+        pts_t, tps_t = [], []
+        for k in range(nz_t):
+            s = k % 2
+            sh = (s*a_ti/2.0, s*a_ti/(2.0*np.sqrt(3)))
+            pp = tri(n_t, a_ti, sh)
+            pp[:, 0] *= (L/(n_t*a_ti)); pp[:, 1] *= (LY/(n_t*a_ti*np.sqrt(3)))
+            pts_t.append(np.hstack([pp, np.full((len(pp), 1), gap + k*d_t)]))
+            tps_t.append(np.full(len(pp), TYPE["Ti"]))
+        lay = np.vstack(pts_t)
+        tps_w = np.concatenate(tps_t)
+        lay[:, 0] = (lay[:, 0] + s1[0]) % L
+        lay[:, 1] = (lay[:, 1] + s1[1]) % LY
+        z_top = lay[:, 2].max()
+        print(f"[spec] Ti hcp: {nz_t} planes, in-plane strain "
+              f"{100*((L/n_t)-a_ti)/a_ti:+.2f} %")
     else:
-        raise SystemExit(f"{mat}: only TiC / WC / none enabled so far")
+        raise SystemExit(f"{mat}: not enabled")
+
+    # hard guard: a requested interlayer must actually exist, otherwise we would
+    # silently build a bare diamond/Cu stack and report it under the wrong name
+    if mat != "none" and lay is None:
+        raise SystemExit(f"[ERROR] interlayer '{mat}' was requested but not built "
+                         f"(not implemented). Refusing to emit a bare stack.")
 
     # --- Cu (top) ---------------------------------------------------------
     dz_c = A_CU0/np.sqrt(3.0)
