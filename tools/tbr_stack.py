@@ -47,6 +47,8 @@ def main() -> int:
     ap.add_argument("--d", type=float, default=15.0,
                     help="distance (A) from each interface to its measuring plane")
     ap.add_argument("--blocks", type=int, default=10)
+    ap.add_argument("--burn", type=float, default=0.0,
+                    help="fraction of the production segment to discard as transient")
     a = ap.parse_args()
     run = Path(a.run_dir).resolve()
     sd = run/a.seed
@@ -61,6 +63,11 @@ def main() -> int:
         print(f"[SKIP] unsupported interface count {len(zs)}"); return 1
     q = q_of(run)
     blocks = parse_blocks(sd/"profile.txt")
+    if a.burn > 0:
+        n0 = int(len(blocks)*a.burn)
+        blocks = blocks[n0:]
+        print(f"[burn] discarding the first {100*a.burn:.0f}% ({n0} frames), "
+              f"{len(blocks)} frames kept")
 
     def stack_R(blocks_sub):
         z, T = profile(blocks_sub)

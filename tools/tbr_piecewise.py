@@ -78,6 +78,7 @@ def main() -> int:
     ap.add_argument("--run-dir", required=True)
     ap.add_argument("--seed", default="seed_1001")
     ap.add_argument("--blocks", type=int, default=10)
+    ap.add_argument("--burn", type=float, default=0.0)
     a = ap.parse_args()
     run = Path(a.run_dir).resolve()
     geom = geomlib.load_json(run/"geom.json")
@@ -91,6 +92,9 @@ def main() -> int:
          / (area * float(params["units"]["ang2_to_m2"])))
 
     blocks = parse_blocks(run/a.seed/"profile.txt")
+    if a.burn > 0:
+        n0 = int(len(blocks)*a.burn)
+        blocks = blocks[n0:]
     f = fit_block(blocks, z1, z2)
     if f is None:
         print("[FAIL] not enough bins in one region"); return 1

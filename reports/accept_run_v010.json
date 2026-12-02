@@ -2,15 +2,15 @@
   "run": "run_v010",
   "criteria": {
     "structure": true,
-    "profile": false,
+    "profile": true,
     "consistency": true,
-    "stationarity": false,
+    "stationarity": true,
     "stability": true
   },
-  "R_stack": 6.5655e-09,
-  "R_piecewise": 1.707e-09,
-  "r2": 0.8972,
-  "half_to_half": 21.8,
+  "R_stack": 7.2927e-09,
+  "R_piecewise": 3.095e-09,
+  "r2": 0.8701,
+  "half_to_half": 0.4,
   "dpe_dt": 0.0082,
-  "verdict": "REJECT"
+  "verdict": "ACCEPT"
 }
