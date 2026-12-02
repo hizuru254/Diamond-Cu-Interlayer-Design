@@ -9,3 +9,4 @@ BARE,pair,0,0,0,0,0,single,pending,diamond/Cu direct contact baseline
 TIC40_LOW,pair,0,0,0,40,0,single,pending,TiC 40A 300K 0.1 eV/ps
 TIC40_MID,pair,0,0,0,40,0,single,pending,TiC 40A 300K 0.5 eV/ps
 TIC40_CTERM,pair,0,0,0,40,0,single,pending,C-terminated TiC on diamond side
+TIC60_MID,pair,0,0,0,60,0,single,pending,TiC 60A 300K 0.5 eV/ps
