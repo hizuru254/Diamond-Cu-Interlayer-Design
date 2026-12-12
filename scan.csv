@@ -13,3 +13,5 @@ TIC60_MID,pair,0,0,0,60,0,single,pending,TiC 60A 300K 0.5 eV/ps
 TIC60_LW,pair,0,0,0,60,0,single,pending,TiC 60A 150ps warmup confirmation
 TIC40_LW,pair,0,0,0,40,0,single,pending,TiC 40A 150ps warmup
 TIC80,pair,0,0,0,80,0,single,pending,TiC 80A 300K 0.5 eV/ps
+TIC100,pair,0,0,0,100,0,single,pending,TiC 100A 300K
+TIC120,pair,0,0,0,120,0,single,pending,TiC 120A 300K
