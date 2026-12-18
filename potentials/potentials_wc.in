@@ -1,0 +1,2 @@
+pair_style nep
+pair_coeff * * ../../../potentials/CuTiC_NEP.txt C W Cu

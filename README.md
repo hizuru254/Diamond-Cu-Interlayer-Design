@@ -66,8 +66,9 @@
 | 验收闸门（`tools/accept_run.py`，五条判据） | ✅ |
 | **厚度序列 TiC 40–120 Å × 3 seeds** | ✅ 完成，见 §5 |
 | 势函数对 C–Cu 的检验（`tools/c_in_cu.py`） | ✅ E_sol = +0.99 eV |
-| WC 体相标定（`tools/wc_bulk_check.py`） | ✅ a +0.5%, c −0.2% |
-| WC / Ti / Cr / Mo / W 中间层构造 | ❌ **未实现，构造器会明确拒绝** |
+| WC 体相标定（`tools/wc_bulk_check.py`，已修正） | ✅ a +0.5%, c +0.9%, E=−11.19 eV/atom |
+| WC 中间层构造 | ✅ 已接入（L=20.42，8/8/7 胞，WC −0.10%；W 用 type 2）|
+| Ti / Cr / Mo / W 中间层构造 | ❌ 未实现，构造器会明确拒绝 |
 | Tier A 评估器（界面能 + DMM） | ❌ 未实现 |
 | Tier B / 闭环贝叶斯搜索 | ❌ 未实现 |
 

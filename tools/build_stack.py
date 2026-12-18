@@ -70,12 +70,19 @@ def main() -> int:
     vac = get_A("vacuum", 1.5) / 10.0
     print(f"[spec] interlayer {t_nm*10:.1f} A, diamond {dia_nm*10:.1f} A, "
           f"Cu {cu_nm*10:.1f} A, vacuum {vac*10:.1f} A")
-    if mat not in ("TiC", "none"):   # WC / Ti branches are NOT implemented
-        raise SystemExit(f"{mat}: not enabled")
+    if mat not in ("TiC", "none", "WC"):
+        raise SystemExit(f"{mat}: not enabled (only TiC, WC, none)")
 
-    n_d = n_c = 6; n_i = 5
+    if mat == "WC":
+        global L, LY
+        L = 20.4205; LY = L*np.sqrt(3.0)
+        n_d = n_c = 8; n_i = 7
+    else:
+        n_d = n_c = 6; n_i = 5
     a_d, a_c, a_i = L/n_d, L/n_c, L/n_i
-    for name, aa, ref in (("diamond", a_d, NN["C"]), ("Cu", a_c, NN["Cu"]), ("TiC", a_i, NN["TiC"])):
+    ref_i = 2.920 if mat == "WC" else NN["TiC"]
+    nm_i = "WC" if mat == "WC" else "TiC"
+    for name, aa, ref in (("diamond", a_d, NN["C"]), ("Cu", a_c, NN["Cu"]), (nm_i, a_i, ref_i)):
         print(f"[strain] {name:8s} a={aa:.3f} vs bulk {ref:.3f}  {100*(aa-ref)/ref:+.2f}%")
 
     s1 = [float(x) for x in a.shift1.split(",")]
@@ -129,28 +136,28 @@ def main() -> int:
         types.append(tps_w if mat in ('WC','Ti') else np.concatenate(tps_i))
         z_top = lay[:, 2].max()
     elif mat == "WC":
-        # hexagonal WC (P-6m2): alternating W and C (0001) planes, W-C spacing c/2
-        a_wc = 2.960                       # NEP equilibrium (bulk check: +1.9 % vs exp)
-        c_wc = 2.837
+        # WC P-6m2 (0001): alternating W and C planes, spacing c/2 = 1.431 A.
+        # C sits above the hollow site: shift (0, a*sqrt3/3) in the orthorhombic cell.
+        a_wc, c_wc = 2.920, 2.862
         d_w = c_wc/2.0
-        n_w = 5                            # 5 cells -> a_eff = L/5 = 3.062 (+3.4 %)
         nz_w = max(2, int(round(t_nm*10.0/d_w)))
+        sh_c = (0.0, a_i*np.sqrt(3.0)/3.0)
         pts_w, tps_w = [], []
         for k in range(nz_w):
-            s = k % 3
-            sh = (s*a_wc/2.0, s*a_wc/(2.0*np.sqrt(3)))
             el = "W" if k % 2 == 0 else "C"
-            pp = tri(n_w, a_wc, sh)
-            pp[:, 0] *= (L/(n_w*a_wc)); pp[:, 1] *= (LY/(n_w*a_wc*np.sqrt(3)))
+            sh = (0.0, 0.0) if k % 2 == 0 else sh_c
+            pp = tri(n_i, a_i, sh)
             pts_w.append(np.hstack([pp, np.full((len(pp), 1), gap + k*d_w)]))
             tps_w.append(np.full(len(pp), TYPE[el]))
         lay = np.vstack(pts_w)
         tps_w = np.concatenate(tps_w)
         lay[:, 0] = (lay[:, 0] + s1[0]) % L
         lay[:, 1] = (lay[:, 1] + s1[1]) % LY
+        parts.append(lay); types.append(tps_w)
         z_top = lay[:, 2].max()
-        print(f"[spec] WC: {nz_w} planes, in-plane strain "
-              f"{100*((L/n_w)-a_wc)/a_wc:+.2f} %")
+        print(f"[spec] WC: {nz_w} planes, {len(lay)} atoms, in-plane strain "
+              f"{100*(a_i-a_wc)/a_wc:+.2f} %, c={c_wc}, d={d_w:.3f}")
+        assert len(lay) == nz_w*2*n_i*n_i, "WC atom count mismatch"
     elif mat in ("Ti",):
         # hcp Ti (0001), a = 2.951, c = 4.602
         a_ti, c_ti = 2.951, 4.602
@@ -224,10 +231,13 @@ def main() -> int:
     if not ok:
         print("[ABORT] geometry has overlapping atoms"); return 1
 
+    if mat == "WC":
+        tps = np.where(tps == 4, 2, tps)   # WC stack uses type 2 = W
     lines = ["diamond/TiC/Cu", "", f"{len(atoms)} atoms", "3 atom types", "",
              f"0 {L:.6f} xlo xhi", f"0 {LY:.6f} ylo yhi",
              f"{zmin:.6f} {zmax:.6f} zlo zhi", "", "Masses", ""]
-    for t, e in ((1,"C"),(2,"Ti"),(3,"Cu")):
+    elems = (("C","W","Cu") if mat == "WC" else ("C","Ti","Cu"))
+    for t, e in zip((1,2,3), elems):
         lines.append(f"{t} {MASS[e]}")
     lines += ["", "Atoms # atomic", ""]
     for i, (p, t) in enumerate(zip(atoms, tps), 1):
