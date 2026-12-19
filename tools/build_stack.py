@@ -246,7 +246,9 @@ def main() -> int:
     # ---- geom for preflight ------------------------------------------
     z_dia_top = float(dia[:,2].max())
     z_cu_bot = float(cu[:,2].min())
-    zi = 0.5*(z_dia_top + z_cu_bot)
+    # DIA/INT interface = midpoint between the top diamond atom and the bottom
+    # interlayer atom (the bare case falls back to the Cu bottom).
+    zi = 0.5*(z_dia_top + (z_cu_bot if lay is None else float(lay[:,2].min())))
     if lay is None:
         layers = [{"id": "DIA", "material": "C", "z_min": float(dia[:,2].min()), "z_max": zi},
                   {"id": "CU", "material": "Cu", "z_min": zi, "z_max": float(cu[:,2].max())}]
