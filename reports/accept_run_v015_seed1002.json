@@ -1,0 +1,17 @@
+{
+  "run": "run_v015",
+  "seed": "1002",
+  "criteria": {
+    "structure": true,
+    "profile": true,
+    "consistency": true,
+    "stationarity": true,
+    "stability": true
+  },
+  "R_stack": 7.2191e-09,
+  "R_piecewise": -1.952e-09,
+  "r2": 0.8556,
+  "half_to_half": 7.2,
+  "dpe_dt": 0.0002,
+  "verdict": "ACCEPT"
+}
