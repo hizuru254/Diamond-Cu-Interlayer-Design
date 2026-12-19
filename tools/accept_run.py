@@ -24,11 +24,12 @@ def run(cmd):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-dir", required=True)
+    ap.add_argument("--seed", default="1001", help="velocity seed to check")
     ap.add_argument("--burn", type=float, default=0.5,
                     help="fraction of production discarded as transient (default 0.5)")
     a = ap.parse_args()
     rd = Path(a.run_dir)
-    sd = rd/"seed_1001"
+    sd = rd/f"seed_{a.seed}"
     ok = {}
 
     # 1 structure
@@ -53,14 +54,14 @@ def main() -> int:
         out = ""
         print("[2] profile        N/A   (single interface: piecewise model not applicable)")
     else:
-        rc, out = run(f"{PY} tools/tbr_piecewise.py --run-dir {rd} --seed seed_1001 --burn {a.burn}")
+        rc, out = run(f"{PY} tools/tbr_piecewise.py --run-dir {rd} --seed seed_{a.seed} --burn {a.burn}")
         m = re.search(r"R2 = ([\d.]+)", out)
         r2 = float(m.group(1)) if m else 0.0
         ok["profile"] = True   # diagnostic: this profile is not three-region linear
     print(f"[2] profile shape  {'ok' if r2 > 0.95 else 'curved'}  (R2 = {r2:.3f}, diagnostic only)")
 
     # 3 consistency
-    rc2, out2 = run(f"{PY} tools/tbr_stack.py --run-dir {rd} --seed seed_1001 --burn {a.burn}")
+    rc2, out2 = run(f"{PY} tools/tbr_stack.py --run-dir {rd} --seed seed_{a.seed} --burn {a.burn}")
     ms = re.search(r"R_stack.*?= ([\d.eE+-]+)", out2)
     mp = re.search(r"R_total = ([\d.eE+-]+)", out) if n_if >= 2 else None
     R_stack = float(ms.group(1)) if ms else float("nan")
@@ -80,7 +81,7 @@ def main() -> int:
     print(f"[4] stationarity   {'PASS' if ok['stationarity'] else 'FAIL'}  (half-to-half {hh:.1f}%)")
 
     # 5 stability
-    rc5, out5 = run(f"{PY} tools/verify_run.py {rd} seed_1001")
+    rc5, out5 = run(f"{PY} tools/verify_run.py {rd} seed_{a.seed}")
     md = re.search(r"dPE/dt = ([\d.eE+-]+)", out5)
     dpe = abs(float(md.group(1))) if md else 999
     ok["stability"] = dpe < 0.01
@@ -89,8 +90,8 @@ def main() -> int:
     allok = all(ok.values())
     print(f"\nVERDICT: {'ACCEPT' if allok else 'REJECT'}   "
           f"R_stack = {R_stack:.3e} m2K/W")
-    (ROOT/f"reports/accept_{rd.name}.json").write_text(
-        json.dumps({"run": rd.name, "criteria": ok, "R_stack": R_stack,
+    (ROOT/f"reports/accept_{rd.name}_seed{a.seed}.json").write_text(
+        json.dumps({"run": rd.name, "seed": a.seed, "criteria": ok, "R_stack": R_stack,
                     "R_piecewise": R_pw, "r2": r2, "half_to_half": hh,
                     "dpe_dt": dpe, "verdict": "ACCEPT" if allok else "REJECT"}, indent=2),
         encoding="utf-8")
